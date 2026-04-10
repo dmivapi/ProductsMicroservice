@@ -33,16 +33,17 @@ public class ProductServiceImpl implements ProductService {
 
         future.whenComplete((result, exception) -> {
             if (exception != null) {
-                log.error("Failed to send ProductCreatedEvent [productId={}] to topic [{}]",
+                log.error("***** Failed to send ProductCreatedEvent [productId={}] to topic [{}]",
                         productId, topicName, exception);
             } else {
-                log.info("ProductCreatedEvent sent [productId={}, topic={}, partition={}, offset={}]",
+                log.info("***** ProductCreatedEvent sent [productId={}, topic={}, partition={}, offset={}]",
                         productId, topicName,
                         result.getRecordMetadata().partition(),
                         result.getRecordMetadata().offset());
             }
         });
 
+        log.info("***** Returning product id");
         return productId;
     }
 }
