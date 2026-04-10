@@ -12,7 +12,6 @@ import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -24,24 +23,16 @@ public class ProductServiceImpl implements ProductService {
     private final KafkaTemplate<String, ProductCreatedEvent> kafkaTemplate;
 
     @Override
-    public String createProduct(CreateProductRequest product) {
+    public String createProduct(CreateProductRequest product) throws Exception {
         String productId = UUID.randomUUID().toString();
         String topicName = kafkaTopicsProperties.getTopicName("product-created");
         ProductCreatedEvent productCreatedEvent = productMapper.toProductCreatedEvent(productId, product);
 
-        CompletableFuture<SendResult<String, ProductCreatedEvent>> future = kafkaTemplate.send(topicName, productId, productCreatedEvent);
-
-        future.whenComplete((result, exception) -> {
-            if (exception != null) {
-                log.error("***** Failed to send ProductCreatedEvent [productId={}] to topic [{}]",
-                        productId, topicName, exception);
-            } else {
-                log.info("***** ProductCreatedEvent sent [productId={}, topic={}, partition={}, offset={}]",
-                        productId, topicName,
-                        result.getRecordMetadata().partition(),
-                        result.getRecordMetadata().offset());
-            }
-        });
+        log.info("Before publishing a ProductCreatedEvent");
+        SendResult<String, ProductCreatedEvent> result = kafkaTemplate.send(topicName, productId, productCreatedEvent).get();
+        log.info("Partition: {}", result.getRecordMetadata().partition());
+        log.info("Topic: {}", result.getRecordMetadata().topic());
+        log.info("Offset: {}", result.getRecordMetadata().offset());
 
         log.info("***** Returning product id");
         return productId;
