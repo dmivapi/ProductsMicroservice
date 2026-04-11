@@ -8,21 +8,15 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
-      acks: all
-#      retries: 10
+      acks: all # the only correct value for *** "idempotency: true" ***
+#      retries: 10 # any positive value will work for *** "idempotency: true" *** (MAXINT by default). Usually other attributes regulate "retry" behavior
       properties:
-        delivery:
-          timeout:  # all time for send operation (time to send/acknowledgement/retryable sent failures) (think what time it might take for broker to restart)
-            ms: 10000
-
-        linger: # producer waits before sending batch
-          ms: 0
-        request:
-          timeout: # maximum time producer waits for response from broker (single request)
-            ms: 5000
-#        retry:
-#          backoff:
-#            ms: 1000
+        delivery.timeout.ms: 10000  # all time for send operation (time to send/acknowledgement/retryable sent failures) (think what time it might take for broker to restart)
+        linger.ms: 0 # producer waits before sending batch
+        request.timeout.ms: 5000 # maximum time producer waits for response from broker (single request)
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5 # <= is the only correct value for *** "idempotency: true" ***
+#        retry.backoff.ms: 1000 # Usually other attributes regulate "retry" behavior
 
 app:
   kafka:
