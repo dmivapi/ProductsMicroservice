@@ -8,7 +8,23 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+#      retries: 10
+      properties:
+        delivery:
+          timeout:  # all time for send operation (time to send/acknowledgement/retryable sent failures) (think what time it might take for broker to restart)
+            ms: 10000
+
+        linger: # producer waits before sending batch
+          ms: 0
+        request:
+          timeout: # maximum time producer waits for response from broker (single request)
+            ms: 5000
+#        retry:
+#          backoff:
+#            ms: 1000
+
 app:
   kafka:
     topics:
-      product-created: product-created-events-topic
+      product-created: topic2
