@@ -19,6 +19,7 @@ repositories {
 }
 
 dependencies {
+    implementation("com.epam.learn.kafka:core:0.0.1-SNAPSHOT")
     implementation("org.springframework.boot:spring-boot-starter-kafka")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")

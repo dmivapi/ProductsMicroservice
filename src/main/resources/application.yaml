@@ -21,4 +21,4 @@ spring:
 app:
   kafka:
     topics:
-      product-created: topic2
+      product-created: product-created-events-topic
